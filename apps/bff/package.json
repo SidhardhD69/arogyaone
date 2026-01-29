@@ -1,0 +1,23 @@
+{
+  "name": "@arogyaone/bff",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"no tests defined\""
+  },
+  "dependencies": {
+    "next": "^14.2.5",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@arogyaone/clients": "0.1.0"
+  },
+  "devDependencies": {
+    "eslint-config-next": "^14.2.5",
+    "typescript": "^5.3.3"
+  }
+}

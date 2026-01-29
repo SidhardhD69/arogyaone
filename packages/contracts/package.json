@@ -1,0 +1,11 @@
+{
+  "name": "@arogyaone/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "spectral lint \"./**/*.yaml\"",
+    "diff": "openapi-diff baseline.openapi.yaml all.yaml --fail-on-changed",
+    "typecheck": "echo \"no typecheck for contracts\"",
+    "test": "echo \"no tests defined\""
+  }
+}

@@ -1,0 +1,103 @@
+name: Phase 0 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: arogya_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Ensure auth-service migrations exist
+        run: |
+          test -d apps/auth-service/migrations
+          test -s apps/auth-service/migrations/*.sql
+      - name: Ensure user-service migrations exist
+        run: |
+          test -d apps/user-service/migrations
+          test -s apps/user-service/migrations/*.sql
+      - name: Run auth-service migrations
+        run: npm run migrate --workspace @arogyaone/auth-service
+        env:
+          DATABASE_URL: 'postgres://postgres:postgres@localhost:${{ job.services.postgres.ports[5432] }}/arogya_ci'
+          NODE_ENV: test
+      - name: Run user-service migrations
+        run: npm run migrate --workspace @arogyaone/user-service
+        env:
+          DATABASE_URL: 'postgres://postgres:postgres@localhost:${{ job.services.postgres.ports[5432] }}/arogya_ci'
+          NODE_ENV: test
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run typecheck
+
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Lint OpenAPI specs
+        run: npm run contracts:lint
+      - name: Detect breaking API changes
+        run: npm run contracts:diff
+      - name: Generate clients
+        run: npm run contracts:generate
+      - name: Ensure generated clients are checked in
+        run: git diff --exit-code packages/clients/generated || (echo "Generated clients out of date" && exit 1)
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run build
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx npm-audit-resolver --production || true # placeholder lightweight scan

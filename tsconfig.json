@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "types": []
+  },
+  "include": ["packages", "apps"],
+  "exclude": ["node_modules", "dist"]
+}

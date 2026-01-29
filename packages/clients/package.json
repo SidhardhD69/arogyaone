@@ -1,0 +1,17 @@
+{
+  "name": "@arogyaone/clients",
+  "version": "0.1.0",
+  "private": true,
+  "main": "generated/index.js",
+  "types": "generated/index.d.ts",
+  "scripts": {
+    "clean": "rimraf generated",
+    "generate": "openapi-generator-cli generate -g typescript-fetch -i ../contracts/all.yaml -o generated --skip-validate-spec --additional-properties=supportsES6=true,typescriptThreePlus=true,withoutRuntimeChecks=true",
+    "typecheck": "echo \"no typecheck for generated clients\"",
+    "lint": "eslint .",
+    "test": "echo \"no tests defined\""
+  },
+  "devDependencies": {
+    "rimraf": "^5.0.5"
+  }
+}

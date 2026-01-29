@@ -1,0 +1,17 @@
+{
+  "name": "@arogyaone/eslint-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "echo \"no typecheck defined\"",
+    "test": "echo \"no tests defined\""
+  },
+  "peerDependencies": {
+    "eslint": "^9.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0"
+  }
+}

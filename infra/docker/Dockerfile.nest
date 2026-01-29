@@ -1,0 +1,33 @@
+# Base NestJS service image for Phase 0.
+FROM node:20-alpine AS base
+WORKDIR /app
+
+# Harden npm for flaky networks
+ENV NPM_CONFIG_FUND=false \
+	NPM_CONFIG_AUDIT=false \
+	NPM_CONFIG_PROGRESS=false \
+	NPM_CONFIG_FETCH_RETRIES=5 \
+	NPM_CONFIG_FETCH_RETRY_FACTOR=2 \
+	NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=5000 \
+	NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000
+
+# Install workspace dependencies (adjust to chosen package manager).
+COPY package.json package-lock.json* .npmrc* ./
+COPY packages ./packages
+COPY tsconfig.base.json tsconfig.json ./
+# Build target service (expects APP_DIR build arg)
+ARG APP_DIR=apps/auth-service
+COPY ${APP_DIR} ./${APP_DIR}
+RUN npm install --ignore-scripts
+RUN npm run build --workspace packages/config
+RUN npm run build --workspace ${APP_DIR}
+
+FROM node:20-alpine AS runtime
+ARG APP_DIR=apps/auth-service
+WORKDIR /app
+COPY --from=base /app/packages ./packages
+COPY --from=base /app/node_modules ./node_modules
+COPY --from=base /app/${APP_DIR}/dist ./dist
+COPY --from=base /app/${APP_DIR} ./app-src
+RUN if [ -d "./app-src/migrations" ]; then cp -r "./app-src/migrations" ./migrations; fi && rm -rf ./app-src
+CMD ["node", "dist/main.js"]

@@ -1,0 +1,41 @@
+{
+  "name": "arogyaone-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "20.x"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "eslint \"apps/**/*.{ts,tsx}\" \"packages/config/**/*.ts\"",
+    "typecheck": "npm run typecheck --workspaces",
+    "format": "prettier --check .",
+    "contracts:lint": "spectral lint -r .spectral.yaml \"packages/contracts/**/*.yaml\"",
+    "contracts:diff": "node scripts/contracts-diff.js packages/contracts/baseline.openapi.yaml packages/contracts/all.yaml",
+    "contracts:generate": "openapi-generator-cli generate -g typescript-fetch -i packages/contracts/all.yaml -o packages/clients/generated --skip-validate-spec --additional-properties=supportsES6=true,typescriptThreePlus=true,withoutRuntimeChecks=true",
+    "build": "npm run build --workspaces"
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.27.0",
+    "@eslint/js": "^9.10.0",
+    "@pb33f/openapi-changes": "^0.0.93",
+    "@stoplight/spectral-cli": "^6.11.0",
+    "@types/node": "^20.11.10",
+    "@types/react": "^18.2.47",
+    "@types/react-dom": "^18.2.18",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@next/eslint-plugin-next": "^14.2.5",
+    "eslint": "^9.10.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "typescript-eslint": "^8.0.0",
+    "prettier": "^3.2.5",
+    "typescript": "^5.3.3",
+    "ts-node": "^10.9.2"
+  }
+}

@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: placeholder-service
+  labels:
+    app: placeholder-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: placeholder-service
+  template:
+    metadata:
+      labels:
+        app: placeholder-service
+    spec:
+      containers:
+        - name: placeholder-service
+          image: ghcr.io/arogyaone/placeholder:latest
+          ports:
+            - containerPort: 4000
+          env:
+            - name: PORT
+              value: "4000"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: placeholder-service
+spec:
+  selector:
+    app: placeholder-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: 4000
+  type: ClusterIP

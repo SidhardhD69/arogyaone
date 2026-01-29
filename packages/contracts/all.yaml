@@ -1,0 +1,1590 @@
+openapi: 3.1.0
+info:
+  title: ArogyaOne Platform API (Aggregated Contracts)
+  version: 1.0.0-rc1
+servers:
+  - url: http://localhost
+paths:
+  /auth/health:
+    get:
+      summary: Auth service health
+      operationId: authHealthCheck
+      tags: [auth, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /auth/login:
+    post:
+      summary: Begin login with OTP
+      operationId: authLogin
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OTP initiated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+  /auth/verify-otp:
+    post:
+      summary: Verify OTP and create session
+      operationId: authVerifyOtp
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyOtpRequest'
+      responses:
+        '200':
+          description: Session established
+          headers:
+            Set-Cookie:
+              description: Session token cookie (if using cookies)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/logout:
+    post:
+      summary: Invalidate current session
+      operationId: authLogout
+      tags: [auth]
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/session:
+    get:
+      summary: Get current session
+      operationId: authGetSession
+      tags: [auth]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current session
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/health:
+    get:
+      summary: User service health
+      operationId: usersHealthCheck
+      tags: [user, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /users/me:
+    get:
+      summary: Get current user profile
+      operationId: usersGetProfile
+      tags: [user]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      summary: Update user profile
+      operationId: usersUpdateProfile
+      tags: [user]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdate'
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/addresses:
+    get:
+      summary: List addresses
+      operationId: usersListAddresses
+      tags: [user]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Addresses
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Address'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+    post:
+      summary: Add address
+      operationId: usersAddAddress
+      tags: [user]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressCreate'
+      responses:
+        '201':
+          description: Address created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Address'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+
+  /users:
+    post:
+      summary: Create user profile
+      tags: [user]
+      security:
+        - bearerAuth: []
+      operationId: usersCreateProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileCreate'
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          userId:
+                            type: string
+                        required: [userId]
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /catalog/health:
+    get:
+      summary: Catalog service health
+      operationId: catalogHealthCheck
+      tags: [catalog, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /catalog/products:
+    get:
+      summary: List products
+      operationId: catalogListProducts
+      tags: [catalog]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/ProductType'
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/ProductSummary'
+                          pagination:
+                            $ref: '#/components/schemas/Pagination'
+  /catalog/products/{id}:
+    get:
+      summary: Get product detail
+      operationId: catalogGetProduct
+      tags: [catalog]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProductDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /catalog/categories:
+    get:
+      summary: List categories
+      operationId: catalogListCategories
+      tags: [catalog]
+      responses:
+        '200':
+          description: Categories
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Category'
+  /orders/health:
+    get:
+      summary: Order service health
+      operationId: ordersHealthCheck
+      tags: [order, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /orders/cart:
+    get:
+      summary: Get current cart
+      operationId: ordersGetCart
+      tags: [order]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Cart
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      summary: Upsert cart items
+      operationId: ordersCreateCart
+      tags: [order]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartUpsertRequest'
+      responses:
+        '200':
+          description: Cart updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /orders/checkout:
+    post:
+      summary: Begin checkout
+      operationId: ordersCreateCheckout
+      tags: [order]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '200':
+          description: Checkout initiated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CheckoutResponse'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+  /orders/{id}:
+    get:
+      summary: Get order detail
+      operationId: ordersGetOrder
+      tags: [order]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /payments/health:
+    get:
+      summary: Payment service health
+      operationId: paymentsHealthCheck
+      tags: [payment, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /payments/intents:
+    post:
+      summary: Create payment intent
+      operationId: paymentsCreateIntent
+      tags: [payment]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentIntentCreate'
+      responses:
+        '201':
+          description: Intent created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PaymentIntent'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /payments/intents/{id}:
+    get:
+      summary: Get payment intent
+      operationId: paymentsGetIntent
+      tags: [payment]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Intent
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PaymentIntent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /payments/intents/{id}/capture:
+    post:
+      summary: Capture payment intent
+      operationId: paymentsCaptureIntent
+      tags: [payment]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Captured
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PaymentIntent'
+        '409':
+          description: Invalid state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /delivery/health:
+    get:
+      summary: Delivery service health
+      operationId: deliveryHealthCheck
+      tags: [delivery, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /delivery/{orderId}/status:
+    get:
+      summary: Delivery status for an order
+      operationId: deliveryGetOrderStatus
+      tags: [delivery]
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Delivery status
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DeliveryStatus'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /delivery/{orderId}/track:
+    get:
+      summary: Delivery track for an order
+      operationId: deliveryGetOrderTrack
+      tags: [delivery]
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Track points
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TrackPoint'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /diagnostics/health:
+    get:
+      summary: Diagnostics service health
+      operationId: diagnosticsHealthCheck
+      tags: [diagnostics, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /diagnostics/tests:
+    get:
+      summary: List diagnostic tests
+      operationId: diagnosticsListTests
+      tags: [diagnostics]
+      responses:
+        '200':
+          description: Tests
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Test'
+  /diagnostics/bookings:
+    post:
+      summary: Create booking
+      operationId: diagnosticsCreateBooking
+      tags: [diagnostics]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
+      responses:
+        '201':
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /diagnostics/bookings/{id}:
+    get:
+      summary: Get booking
+      operationId: diagnosticsGetBooking
+      tags: [diagnostics]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Booking
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Booking'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /cms/health:
+    get:
+      summary: CMS service health
+      operationId: cmsHealthCheck
+      tags: [cms, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /cms/blocks:
+    get:
+      summary: List CMS blocks
+      operationId: cmsListBlocks
+      tags: [cms]
+      responses:
+        '200':
+          description: Blocks
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ContentBlock'
+  /cms/pages/{slug}:
+    get:
+      summary: Get page by slug
+      operationId: cmsGetPage
+      tags: [cms]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Page'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /reviews/health:
+    get:
+      summary: Review service health
+      operationId: reviewsHealthCheck
+      tags: [review, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /reviews:
+    get:
+      summary: List reviews for entity
+      operationId: reviewsListReviews
+      tags: [review]
+      parameters:
+        - name: entityType
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/ReviewEntityType'
+        - name: entityId
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/Review'
+                          pagination:
+                            $ref: '#/components/schemas/Pagination'
+    post:
+      summary: Submit review
+      operationId: reviewsCreateReview
+      tags: [review]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreate'
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Review'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /audit/health:
+    get:
+      summary: Audit service health
+      operationId: auditHealthCheck
+      tags: [audit, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /audit/records:
+    get:
+      summary: List audit records by target
+      operationId: auditListRecords
+      tags: [audit]
+      parameters:
+        - name: targetType
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: targetId
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Audit records
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/AuditRecord'
+                          pagination:
+                            $ref: '#/components/schemas/Pagination'
+  /search/health:
+    get:
+      summary: Search service health
+      operationId: searchHealthCheck
+      tags: [search, health]
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Correlation identifier propagated across services.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthEnvelope'
+  /search:
+    get:
+      summary: Search across catalog
+      operationId: searchExecuteQuery
+      tags: [search]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/SearchHit'
+                          pagination:
+                            $ref: '#/components/schemas/Pagination'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  headers:
+    Authorization:
+      description: Bearer token issued by auth service.
+      schema:
+        type: string
+        example: Bearer <jwt>
+    TraceId:
+      description: Correlation identifier propagated across services.
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InvalidRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+  schemas:
+    Envelope:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        data:
+          nullable: true
+        error:
+          $ref: '#/components/schemas/Error'
+      required: [status]
+    HealthEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                status:
+                  type: string
+                  example: ok
+    ErrorEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - type: object
+          properties:
+            error:
+              $ref: '#/components/schemas/Error'
+    Error:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+        traceId:
+          type: string
+      required: [code, message]
+    ErrorCode:
+      type: string
+      enum:
+        - UNAUTHORIZED
+        - FORBIDDEN
+        - INVALID_REQUEST
+        - NOT_FOUND
+        - RATE_LIMITED
+        - ORDER_OUT_OF_STOCK
+        - PAYMENT_FAILED
+        - PRESCRIPTION_REQUIRED
+        - SLOT_UNAVAILABLE
+        - AUTH_INVALID_OTP
+        - AUTH_SESSION_EXPIRED
+        - AUTH_BLOCKED
+        - USER_ALREADY_EXISTS
+        - INVALID_ADDRESS
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      required: [page, pageSize, total]
+    LoginRequest:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum: [phone, email]
+        identifier:
+          type: string
+      required: [channel, identifier]
+    LoginResponse:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required: [transactionId, expiresAt]
+    VerifyOtpRequest:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        otp:
+          type: string
+      required: [transactionId, otp]
+    Session:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        identityId:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        expiresAt:
+          type: string
+          format: date-time
+      required: [sessionId, identityId, roles, expiresAt]
+    Role:
+      type: string
+      enum: [USER, VENDOR, ADMIN, SYSTEM]
+    UserProfile:
+      type: object
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        gender:
+          type: string
+      required: [userId, name]
+    UserProfileCreate:
+      type: object
+      properties:
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        gender:
+          type: string
+      required: [name]
+    UserProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        gender:
+          type: string
+    Address:
+      type: object
+      properties:
+        addressId:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        isDefault:
+          type: boolean
+      required: [addressId, line1, city, pincode]
+    AddressCreate:
+      type: object
+      properties:
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        isDefault:
+          type: boolean
+      required: [line1, city, pincode]
+    ProductType:
+      type: string
+      enum: [MEDICINE, TEST, PACKAGE]
+    ProductSummary:
+      type: object
+      properties:
+        productId:
+          type: string
+        type:
+          $ref: '#/components/schemas/ProductType'
+        name:
+          type: string
+        brandId:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        requiresPrescription:
+          type: boolean
+      required: [productId, type, name, price, currency]
+    ProductDetail:
+      allOf:
+        - $ref: '#/components/schemas/ProductSummary'
+        - type: object
+          properties:
+            description:
+              type: string
+            attributes:
+              type: object
+              additionalProperties: true
+    Category:
+      type: object
+      properties:
+        categoryId:
+          type: string
+        name:
+          type: string
+        parentId:
+          type: string
+      required: [categoryId, name]
+    CartItem:
+      type: object
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+        priceSnapshot:
+          type: number
+        requiresPrescription:
+          type: boolean
+      required: [productId, quantity, priceSnapshot]
+    Cart:
+      type: object
+      properties:
+        cartId:
+          type: string
+        userId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        totalAmount:
+          type: number
+        currency:
+          type: string
+      required: [cartId, items, totalAmount]
+    CartUpsertRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+      required: [items]
+    CheckoutRequest:
+      type: object
+      properties:
+        paymentMethod:
+          type: string
+        addressId:
+          type: string
+      required: [paymentMethod, addressId]
+    CheckoutResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+        paymentIntentId:
+          type: string
+      required: [orderId]
+    OrderStatus:
+      type: string
+      enum: [PLACED, CONFIRMED, PACKED, SHIPPED, DELIVERED, CANCELLED]
+    Order:
+      type: object
+      properties:
+        orderId:
+          type: string
+        userId:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        paymentStatus:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+      required: [orderId, status, totalAmount]
+    PaymentIntentState:
+      type: string
+      enum: [CREATED, REQUIRES_ACTION, CAPTURED, FAILED]
+    PaymentIntent:
+      type: object
+      properties:
+        intentId:
+          type: string
+        orderId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        state:
+          $ref: '#/components/schemas/PaymentIntentState'
+      required: [intentId, orderId, amount, currency, state]
+    PaymentIntentCreate:
+      type: object
+      properties:
+        orderId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+      required: [orderId, amount, currency]
+    DeliveryStatus:
+      type: object
+      properties:
+        taskId:
+          type: string
+        orderId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, ASSIGNED, PICKED_UP, IN_TRANSIT, DELIVERED, FAILED]
+        etaMinutes:
+          type: integer
+        lastLocation:
+          $ref: '#/components/schemas/GeoPoint'
+      required: [taskId, orderId, status]
+    TrackPoint:
+      type: object
+      properties:
+        recordedAt:
+          type: string
+          format: date-time
+        location:
+          $ref: '#/components/schemas/GeoPoint'
+    GeoPoint:
+      type: object
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+      required: [lat, lng]
+    Test:
+      type: object
+      properties:
+        testId:
+          type: string
+        name:
+          type: string
+        preparationNotes:
+          type: string
+      required: [testId, name]
+    Booking:
+      type: object
+      properties:
+        bookingId:
+          type: string
+        testIds:
+          type: array
+          items:
+            type: string
+        slot:
+          $ref: '#/components/schemas/Slot'
+        labPartnerId:
+          type: string
+        status:
+          type: string
+          enum: [CREATED, CONFIRMED, CANCELLED]
+      required: [bookingId, testIds, slot, status]
+    Slot:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+      required: [start, end]
+    BookingCreate:
+      type: object
+      properties:
+        testIds:
+          type: array
+          items:
+            type: string
+        slot:
+          $ref: '#/components/schemas/Slot'
+        labPartnerId:
+          type: string
+      required: [testIds, slot]
+    ContentBlock:
+      type: object
+      properties:
+        blockId:
+          type: string
+        type:
+          type: string
+        payload:
+          type: object
+        seoMeta:
+          $ref: '#/components/schemas/SeoMeta'
+      required: [blockId, type]
+    Page:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentBlock'
+        seoMeta:
+          $ref: '#/components/schemas/SeoMeta'
+      required: [slug, title]
+    SeoMeta:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        keywords:
+          type: array
+          items:
+            type: string
+    ReviewEntityType:
+      type: string
+      enum: [PRODUCT, TEST]
+    Review:
+      type: object
+      properties:
+        reviewId:
+          type: string
+        entityType:
+          $ref: '#/components/schemas/ReviewEntityType'
+        entityId:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        text:
+          type: string
+        status:
+          type: string
+          enum: [VISIBLE, HIDDEN]
+        createdAt:
+          type: string
+          format: date-time
+      required: [reviewId, entityType, entityId, rating, status]
+    ReviewCreate:
+      type: object
+      properties:
+        entityType:
+          $ref: '#/components/schemas/ReviewEntityType'
+        entityId:
+          type: string
+        rating:
+          type: integer
+        text:
+          type: string
+      required: [entityType, entityId, rating]
+    AuditRecord:
+      type: object
+      properties:
+        recordId:
+          type: string
+        actor:
+          type: string
+        action:
+          type: string
+        target:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        traceId:
+          type: string
+      required: [recordId, actor, action, target, timestamp]
+    SearchHit:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          $ref: '#/components/schemas/ProductType'
+        title:
+          type: string
+        snippet:
+          type: string
+        price:
+          type: number
+      required: [id, type, title]

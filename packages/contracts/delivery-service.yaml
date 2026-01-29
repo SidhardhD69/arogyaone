@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info:
+  title: Delivery Service API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      summary: Health check
+      operationId: deliveryHealthCheck
+      tags: [health]
+      responses:
+        '200':
+          description: Delivery service is healthy.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+servers:
+  - url: http://localhost:4006

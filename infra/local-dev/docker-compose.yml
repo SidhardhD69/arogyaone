@@ -1,0 +1,197 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  bff:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.next
+      args:
+        APP_DIR: apps/bff
+    ports:
+      - '3001:3000'
+    environment:
+      - PORT=3000
+    depends_on: []
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.next
+      args:
+        APP_DIR: apps/web
+    ports:
+      - '3002:3000'
+    environment:
+      - PORT=3000
+    depends_on:
+      - bff
+
+  auth-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/auth-service
+    ports:
+      - '4001:4001'
+    environment:
+      - PORT=4001
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  user-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/user-service
+    ports:
+      - '4002:4002'
+    environment:
+      - PORT=4002
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  catalog-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/catalog-service
+    ports:
+      - '4003:4003'
+    environment:
+      - PORT=4003
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  order-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/order-service
+    ports:
+      - '4004:4004'
+    environment:
+      - PORT=4004
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  payment-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/payment-service
+    ports:
+      - '4005:4005'
+    environment:
+      - PORT=4005
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  delivery-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/delivery-service
+    ports:
+      - '4006:4006'
+    environment:
+      - PORT=4006
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  diagnostics-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/diagnostics-service
+    ports:
+      - '4007:4007'
+    environment:
+      - PORT=4007
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  cms-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/cms-service
+    ports:
+      - '4008:4008'
+    environment:
+      - PORT=4008
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  review-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/review-service
+    ports:
+      - '4009:4009'
+    environment:
+      - PORT=4009
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  audit-log-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/audit-log-service
+    ports:
+      - '4010:4010'
+    environment:
+      - PORT=4010
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+  search-service:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.nest
+      args:
+        APP_DIR: apps/search-service
+    ports:
+      - '4011:4011'
+    environment:
+      - PORT=4011
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+
+networks:
+  default:
+    name: arogyaone
+
+volumes:
+  db-data:

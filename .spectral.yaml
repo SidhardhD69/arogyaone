@@ -1,0 +1,9 @@
+extends:
+  - ./spectral-base.cjs
+
+rules:
+  info-contact: warn
+  info-description: warn
+  operation-operationId: warn
+  operation-description: warn
+  oas3-unused-component: warn
